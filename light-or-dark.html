@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light or Dark? Then and Now</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #FFD700;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+        
+        .game-section {
+            display: none;
+        }
+        
+        .game-section.active {
+            display: block;
+        }
+        
+        .scenario-box {
+            background: #FFF9E6;
+            border: 3px solid #FFD700;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .image-box {
+            background: #f0f0f0;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-display {
+            font-size: 5em;
+            text-align: center;
+        }
+        
+        .image-label {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-top: 15px;
+        }
+        
+        .question-box {
+            background: #E3F2FD;
+            border: 3px solid #1976D2;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .option-btn {
+            background: #E8F5E9;
+            border: 3px solid #4CAF50;
+            border-radius: 15px;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+        
+        .option-btn:hover {
+            background: #4CAF50;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .option-btn.correct {
+            background: #4CAF50;
+            color: white;
+            border-color: #2E7D32;
+        }
+        
+        .option-btn.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #d32f2f;
+        }
+        
+        .feedback {
+            font-size: 1.5em;
+            margin: 20px 0;
+            min-height: 40px;
+            font-weight: bold;
+        }
+        
+        .feedback.correct {
+            color: #4CAF50;
+        }
+        
+        .feedback.incorrect {
+            color: #f44336;
+        }
+        
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        button {
+            background: #FFD700;
+            color: #333;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #FFA500;
+            transform: scale(1.05);
+        }
+        
+        .progress {
+            font-size: 1.3em;
+            color: #FFD700;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .end-screen {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .end-screen h2 {
+            font-size: 2.5em;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 2em;
+            color: #FFD700;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Light or Dark? Then and Now</h1>
+        <p class="subtitle">Learn how Thomas Edison's light bulb changed our world!</p>
+        
+        <div class="progress" id="progress"></div>
+        
+        <div class="game-section active" id="gameScreen">
+            <div class="scenario-box" id="scenario"></div>
+            
+            <div class="image-box">
+                <div class="image-display" id="imageDisplay"></div>
+            </div>
+            
+            <div class="image-label" id="imageLabel"></div>
+            
+            <div class="question-box" id="question"></div>
+            
+            <div class="options" id="optionsContainer"></div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="controls">
+                <button onclick="skipQuestion()">Skip</button>
+            </div>
+        </div>
+        
+        <div class="game-section" id="endScreen">
+            <div class="end-screen">
+                <h2>Fantastic Job!</h2>
+                <p class="score" id="finalScore"></p>
+                <p style="font-size: 1.5em; margin: 20px 0;">You learned how Edison changed the world with light!</p>
+                <button onclick="resetGame()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gameData = [
+            {
+                scenario: "Before Edison's light bulb was invented...",
+                image: "🕯️",
+                imageLabel: "People used candles for light",
+                question: "Was the room LIGHT or DARK at night?",
+                correct: "Dark",
+                options: ["Light", "Dark", "Bright"]
+            },
+            {
+                scenario: "After Edison invented the light bulb...",
+                image: "💡",
+                imageLabel: "We use electric light bulbs",
+                question: "Is the room LIGHT or DARK at night now?",
+                correct: "Light",
+                options: ["Dark", "Light", "Gloomy"]
+            },
+            {
+                scenario: "Long ago, families gathered around fires and candles...",
+                image: "🔥",
+                imageLabel: "Fire was the main light source",
+                question: "How bright was it?",
+                correct: "Not very bright",
+                options: ["Very bright", "Not very bright", "Super bright"]
+            },
+            {
+                scenario: "Today, we flip a switch and...",
+                image: "💡",
+                imageLabel: "Instant bright light!",
+                question: "What happens?",
+                correct: "The room lights up instantly",
+                options: ["Nothing happens", "The room lights up instantly", "We need to wait"]
+            },
+            {
+                scenario: "Edison's invention changed everything!",
+                image: "🏠",
+                imageLabel: "Modern homes with electric lights",
+                question: "How did the light bulb help us?",
+                correct: "We can see at night and work longer",
+                options: ["We can see at night and work longer", "It made us sleep more", "It did nothing"]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function initGame() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            document.getElementById('gameScreen').classList.add('active');
+            document.getElementById('endScreen').classList.remove('active');
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            
+            const question = gameData[currentQuestion];
+            document.getElementById('scenario').textContent = question.scenario;
+            document.getElementById('question').textContent = question.question;
+            document.getElementById('imageDisplay').textContent = question.image;
+            document.getElementById('imageLabel').textContent = question.imageLabel;
+            document.getElementById('progress').textContent = (currentQuestion + 1) + ' of ' + gameData.length;
+            
+            const shuffled = question.options.slice().sort(function() { return Math.random() - 0.5; });
+            
+            const optionsHTML = shuffled.map(function(option) {
+                return '<button class="option-btn" onclick="checkAnswer(\'' + option + '\', \'' + question.correct + '\')">' + option + '</button>';
+            }).join('');
+            
+            document.getElementById('optionsContainer').innerHTML = optionsHTML;
+        }
+
+        function checkAnswer(selected, correct) {
+            if (answered) return;
+            answered = true;
+            
+            const allButtons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            
+            if (selected === correct) {
+                score++;
+                feedback.textContent = 'Correct! You know about Edison!';
+                feedback.className = 'feedback correct';
+                allButtons.forEach(function(btn) {
+                    if (btn.textContent === correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+            } else {
+                feedback.textContent = 'Not quite! The answer is: ' + correct;
+                feedback.className = 'feedback incorrect';
+                allButtons.forEach(function(btn) {
+                    if (btn.textContent === correct) {
+                        btn.classList.add('correct');
+                    } else if (btn.textContent === selected) {
+                        btn.classList.add('incorrect');
+                    }
+                });
+            }
+            
+            setTimeout(nextQuestion, 2500);
+        }
+
+        function skipQuestion() {
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < gameData.length) {
+                showQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('endScreen').classList.add('active');
+            document.getElementById('finalScore').textContent = 'You got ' + score + ' out of ' + gameData.length + ' correct!';
+        }
+
+        function resetGame() {
+            initGame();
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
